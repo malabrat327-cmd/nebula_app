@@ -3,14 +3,20 @@ import { Canvas, useFrame, useLoader } from "@react-three/fiber";
 import { Stars } from "@react-three/drei";
 import * as THREE from "three";
 
+// ЗАГРУЗКА ТЕКСТУРЫ МАРСА ИЗ КОРНЯ РЕПОЗИТОРИЯ
+import marsTextureUrl from "../../2k_mars.jpg";
+
+// =====================================
 // ПЛАНЕТА МАРС
+// =====================================
+
 function Planet() {
   const planet = useRef();
   const atmosphere = useRef();
 
   const marsTexture = useLoader(
     THREE.TextureLoader,
-    `${import.meta.env.BASE_URL}textures/mars.jpg`
+    marsTextureUrl
   );
 
   marsTexture.colorSpace = THREE.SRGBColorSpace;
@@ -28,6 +34,7 @@ function Planet() {
 
   return (
     <group>
+      {/* ПОВЕРХНОСТЬ МАРСА */}
       <mesh
         ref={planet}
         position={[0, -0.1, 0]}
@@ -56,7 +63,7 @@ function Planet() {
         />
       </mesh>
 
-      {/* КОСМИЧЕСКОЕ КОЛЬЦО */}
+      {/* ЭНЕРГЕТИЧЕСКОЕ КОЛЬЦО */}
       <mesh rotation={[Math.PI / 2.4, 0.2, 0]}>
         <torusGeometry args={[2.15, 0.025, 6, 48]} />
         <meshBasicMaterial color="#35cfff" />
@@ -65,7 +72,10 @@ function Planet() {
   );
 }
 
+// =====================================
 // КРИСТАЛЛЫ
+// =====================================
+
 function Crystal({ position, color, scale = 1 }) {
   const crystal = useRef();
 
@@ -93,7 +103,10 @@ function Crystal({ position, color, scale = 1 }) {
   );
 }
 
+// =====================================
 // ДОБЫВАЮЩИЙ ДРОН
+// =====================================
+
 function Drone({ position, speed = 1 }) {
   const drone = useRef();
 
@@ -114,6 +127,7 @@ function Drone({ position, speed = 1 }) {
 
   return (
     <group ref={drone} position={position}>
+      {/* КОРПУС */}
       <mesh>
         <boxGeometry args={[0.3, 0.15, 0.25]} />
 
@@ -124,17 +138,21 @@ function Drone({ position, speed = 1 }) {
         />
       </mesh>
 
+      {/* ЭНЕРГЕТИЧЕСКИЙ ОГОНЁК */}
       <mesh position={[0, 0, 0.15]}>
         <sphereGeometry args={[0.055, 8, 8]} />
+
         <meshBasicMaterial color="#00eaff" />
       </mesh>
 
+      {/* БОКОВЫЕ МОДУЛИ */}
       {[-1, 1].map((side) => (
         <mesh
           key={side}
           position={[side * 0.23, 0, 0]}
         >
           <boxGeometry args={[0.15, 0.025, 0.1]} />
+
           <meshBasicMaterial color="#536cff" />
         </mesh>
       ))}
@@ -142,7 +160,10 @@ function Drone({ position, speed = 1 }) {
   );
 }
 
+// =====================================
 // КОСМИЧЕСКАЯ СТАНЦИЯ
+// =====================================
+
 function SpaceStation() {
   const station = useRef();
 
@@ -158,6 +179,7 @@ function SpaceStation() {
       ref={station}
       position={[2.7, 1.2, -0.8]}
     >
+      {/* ЦЕНТРАЛЬНЫЙ МОДУЛЬ */}
       <mesh>
         <cylinderGeometry args={[0.3, 0.3, 0.4, 8]} />
 
@@ -168,25 +190,33 @@ function SpaceStation() {
         />
       </mesh>
 
+      {/* ЭНЕРГЕТИЧЕСКОЕ КОЛЬЦО */}
       <mesh rotation={[0, 0, Math.PI / 2]}>
         <torusGeometry args={[0.55, 0.035, 6, 32]} />
+
         <meshBasicMaterial color="#20cfff" />
       </mesh>
 
+      {/* СОЛНЕЧНЫЕ ПАНЕЛИ */}
       <mesh position={[0.65, 0, 0]}>
         <boxGeometry args={[0.65, 0.045, 0.25]} />
+
         <meshStandardMaterial color="#304b78" />
       </mesh>
 
       <mesh position={[-0.65, 0, 0]}>
         <boxGeometry args={[0.65, 0.045, 0.25]} />
+
         <meshStandardMaterial color="#304b78" />
       </mesh>
     </group>
   );
 }
 
-// ОСНОВНАЯ СЦЕНА
+// =====================================
+// ОСНОВНАЯ КОСМИЧЕСКАЯ СЦЕНА
+// =====================================
+
 function Scene() {
   return (
     <>
@@ -200,6 +230,7 @@ function Scene() {
         args={["#030817", 9, 20]}
       />
 
+      {/* ОСВЕЩЕНИЕ */}
       <ambientLight intensity={0.65} />
 
       <directionalLight
@@ -208,6 +239,7 @@ function Scene() {
         color="#a5caff"
       />
 
+      {/* ЗВЁЗДНОЕ НЕБО */}
       <Stars
         radius={60}
         depth={30}
@@ -218,8 +250,10 @@ function Scene() {
         speed={0.15}
       />
 
+      {/* МАРС */}
       <Planet />
 
+      {/* КРИСТАЛЛЫ */}
       <Crystal
         position={[-2.2, 0.3, 0.5]}
         color="#00eaff"
@@ -238,6 +272,7 @@ function Scene() {
         scale={0.7}
       />
 
+      {/* ДРОНЫ */}
       <Drone
         position={[2.5, 0.8, 1]}
         speed={0.8}
@@ -248,12 +283,16 @@ function Scene() {
         speed={0.6}
       />
 
+      {/* СТАНЦИЯ */}
       <SpaceStation />
     </>
   );
 }
 
+// =====================================
 // ГЛАВНЫЙ КОМПОНЕНТ
+// =====================================
+
 export default function SpaceScene() {
   return (
     <div className="space-scene">
