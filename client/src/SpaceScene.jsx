@@ -1,86 +1,97 @@
 import { useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useLoader } from "@react-three/fiber";
 import {
   Stars,
-  Float,
   Sparkles,
+  Float,
   Environment
 } from "@react-three/drei";
+
 import * as THREE from "three";
 
-/* PLANET */
+/* =================================
+   REALISTIC MARS PLANET
+================================= */
 
 function Planet() {
   const planet = useRef();
   const clouds = useRef();
   const rings = useRef();
 
+  const marsTexture = useLoader(
+    THREE.TextureLoader,
+    `${import.meta.env.BASE_URL}textures/mars.jpg`
+  );
+
+  marsTexture.colorSpace = THREE.SRGBColorSpace;
+  marsTexture.anisotropy = 8;
+
   useFrame((state, delta) => {
     if (planet.current) {
-      planet.current.rotation.y += delta * 0.045;
+      planet.current.rotation.y += delta * 0.018;
     }
 
     if (clouds.current) {
-      clouds.current.rotation.y -= delta * 0.025;
+      clouds.current.rotation.y -= delta * 0.008;
     }
 
     if (rings.current) {
-      rings.current.rotation.z += delta * 0.015;
+      rings.current.rotation.z += delta * 0.008;
     }
   });
 
   return (
     <group position={[0, -0.65, -1.1]}>
 
-      {/* MAIN PLANET */}
+      {/* MARS SURFACE */}
 
       <mesh ref={planet}>
-        <sphereGeometry args={[2.15, 96, 96]} />
+        <sphereGeometry args={[2.15, 128, 128]} />
 
         <meshStandardMaterial
-          color="#123b70"
-          metalness={0.3}
-          roughness={0.8}
-        />
-      </mesh>
-
-      {/* PLANET SURFACE DETAILS */}
-
-      <mesh scale={[1.002, 1.002, 1.002]}>
-        <sphereGeometry args={[2.15, 64, 64]} />
-
-        <meshStandardMaterial
-          color="#17619a"
-          wireframe
-          transparent
-          opacity={0.055}
-        />
-      </mesh>
-
-      {/* CLOUD LAYER */}
-
-      <mesh ref={clouds} scale={1.012}>
-        <sphereGeometry args={[2.15, 64, 64]} />
-
-        <meshStandardMaterial
-          color="#4c9bd8"
-          transparent
-          opacity={0.12}
-          roughness={1}
-          depthWrite={false}
+          map={marsTexture}
+          roughness={0.95}
+          metalness={0}
         />
       </mesh>
 
       {/* ATMOSPHERE */}
 
-      <mesh scale={1.075}>
-        <sphereGeometry args={[2.15, 64, 64]} />
+      <mesh scale={1.035}>
+        <sphereGeometry args={[2.15, 96, 96]} />
 
         <meshBasicMaterial
-          color="#168cff"
+          color="#ff824c"
           transparent
-          opacity={0.17}
+          opacity={0.14}
           side={THREE.BackSide}
+        />
+      </mesh>
+
+      {/* BLUE OUTER GLOW */}
+
+      <mesh scale={1.075}>
+        <sphereGeometry args={[2.15, 96, 96]} />
+
+        <meshBasicMaterial
+          color="#358dff"
+          transparent
+          opacity={0.13}
+          side={THREE.BackSide}
+        />
+      </mesh>
+
+      {/* CLOUD LAYER */}
+
+      <mesh ref={clouds} scale={1.008}>
+        <sphereGeometry args={[2.15, 96, 96]} />
+
+        <meshStandardMaterial
+          color="#d9a58c"
+          transparent
+          opacity={0.08}
+          roughness={1}
+          depthWrite={false}
         />
       </mesh>
 
@@ -89,39 +100,26 @@ function Planet() {
       <group ref={rings}>
 
         <mesh rotation={[1.15, 0.25, 0.1]}>
-          <torusGeometry args={[2.75, 0.025, 12, 160]} />
+          <torusGeometry args={[2.75, 0.018, 12, 160]} />
 
           <meshBasicMaterial color="#21cfff" />
         </mesh>
 
         <mesh rotation={[1.15, 0.25, 0.1]}>
-          <torusGeometry args={[2.9, 0.009, 8, 160]} />
+          <torusGeometry args={[2.95, 0.01, 8, 160]} />
 
           <meshBasicMaterial color="#9c55ff" />
         </mesh>
 
-        <mesh rotation={[1.15, 0.25, 0.1]}>
-          <torusGeometry args={[3.05, 0.012, 8, 160]} />
-
-          <meshBasicMaterial color="#e6b95b" />
-        </mesh>
-
       </group>
-
-      {/* PLANET LIGHT */}
-
-      <pointLight
-        position={[0, 1, 2]}
-        color="#168bff"
-        intensity={2}
-        distance={7}
-      />
 
     </group>
   );
 }
 
-/* SPACE STATION */
+/* =================================
+   SPACE STATION
+================================= */
 
 function Station() {
   const station = useRef();
@@ -129,7 +127,7 @@ function Station() {
   useFrame((state) => {
     if (station.current) {
       station.current.rotation.y =
-        Math.sin(state.clock.elapsedTime * 0.25) * 0.08;
+        Math.sin(state.clock.elapsedTime * 0.2) * 0.06;
     }
   });
 
@@ -140,22 +138,22 @@ function Station() {
       rotation={[0.2, -0.4, 0.1]}
     >
 
-      {/* CENTRAL BODY */}
+      {/* MAIN BODY */}
 
       <mesh>
-        <cylinderGeometry args={[0.28, 0.38, 0.75, 12]} />
+        <cylinderGeometry args={[0.28, 0.38, 0.75, 16]} />
 
         <meshStandardMaterial
-          color="#647d9e"
+          color="#66788f"
           metalness={0.95}
-          roughness={0.22}
+          roughness={0.25}
         />
       </mesh>
 
-      {/* CENTRAL CORE */}
+      {/* CENTRAL ENERGY CORE */}
 
       <mesh position={[0, 0.42, 0]}>
-        <sphereGeometry args={[0.23, 24, 24]} />
+        <sphereGeometry args={[0.23, 32, 32]} />
 
         <meshStandardMaterial
           color="#1e9fff"
@@ -164,10 +162,10 @@ function Station() {
         />
       </mesh>
 
-      {/* ROTATING ENERGY RING */}
+      {/* ENERGY RING */}
 
       <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.55, 0.045, 12, 64]} />
+        <torusGeometry args={[0.55, 0.04, 16, 64]} />
 
         <meshStandardMaterial
           color="#16dfff"
@@ -179,7 +177,10 @@ function Station() {
       {/* SOLAR PANELS */}
 
       {[-1, 1].map((side) => (
-        <group key={side} position={[side * 0.85, 0, 0]}>
+        <group
+          key={side}
+          position={[side * 0.85, 0, 0]}
+        >
 
           <mesh>
             <boxGeometry args={[0.8, 0.06, 0.48]} />
@@ -198,12 +199,6 @@ function Station() {
 
             <meshBasicMaterial color="#20bfff" />
           </mesh>
-
-          <pointLight
-            color="#12bfff"
-            intensity={0.5}
-            distance={1.5}
-          />
 
         </group>
       ))}
@@ -227,7 +222,9 @@ function Station() {
   );
 }
 
-/* MINING DRONE */
+/* =================================
+   MINING DRONES
+================================= */
 
 function Drone({ position, speed = 1, color = "#22dfff" }) {
   const drone = useRef();
@@ -244,13 +241,10 @@ function Drone({ position, speed = 1, color = "#22dfff" }) {
       position[1] + Math.cos(t * 1.3) * 0.18;
 
     drone.current.rotation.z = Math.sin(t) * 0.12;
-    drone.current.rotation.y = Math.sin(t) * 0.4;
   });
 
   return (
     <group ref={drone} position={position}>
-
-      {/* BODY */}
 
       <mesh>
         <boxGeometry args={[0.42, 0.18, 0.3]} />
@@ -262,35 +256,24 @@ function Drone({ position, speed = 1, color = "#22dfff" }) {
         />
       </mesh>
 
-      {/* FRONT GLASS */}
-
       <mesh position={[0, 0, 0.17]}>
         <sphereGeometry args={[0.095, 20, 20]} />
 
         <meshBasicMaterial color={color} />
       </mesh>
 
-      {/* SIDE ENGINES */}
-
       {[-1, 1].map((side) => (
-        <group key={side} position={[side * 0.3, 0, 0]}>
+        <mesh
+          key={side}
+          position={[side * 0.3, 0, 0]}
+        >
+          <cylinderGeometry args={[0.08, 0.08, 0.13, 16]} />
 
-          <mesh>
-            <cylinderGeometry args={[0.08, 0.08, 0.13, 16]} />
-
-            <meshStandardMaterial
-              color="#506b9b"
-              metalness={0.9}
-            />
-          </mesh>
-
-          <mesh position={[0, -0.13, 0]}>
-            <sphereGeometry args={[0.045, 12, 12]} />
-
-            <meshBasicMaterial color={color} />
-          </mesh>
-
-        </group>
+          <meshStandardMaterial
+            color="#506b9b"
+            metalness={0.9}
+          />
+        </mesh>
       ))}
 
       <pointLight
@@ -303,7 +286,9 @@ function Drone({ position, speed = 1, color = "#22dfff" }) {
   );
 }
 
-/* ENERGY CRYSTALS */
+/* =================================
+   ENERGY CRYSTALS
+================================= */
 
 function Crystal({ position, color, size = 1 }) {
   const crystal = useRef();
@@ -326,7 +311,11 @@ function Crystal({ position, color, size = 1 }) {
       floatIntensity={0.4}
     >
 
-      <group ref={crystal} position={position} scale={size}>
+      <group
+        ref={crystal}
+        position={position}
+        scale={size}
+      >
 
         <mesh>
           <octahedronGeometry args={[0.3, 0]} />
@@ -342,17 +331,6 @@ function Crystal({ position, color, size = 1 }) {
           />
         </mesh>
 
-        <mesh scale={1.35}>
-          <octahedronGeometry args={[0.3, 0]} />
-
-          <meshBasicMaterial
-            color={color}
-            wireframe
-            transparent
-            opacity={0.35}
-          />
-        </mesh>
-
         <pointLight
           color={color}
           intensity={1.2}
@@ -365,7 +343,9 @@ function Crystal({ position, color, size = 1 }) {
   );
 }
 
-/* SMALL SPACE SHIPS */
+/* =================================
+   SPACE SHIPS
+================================= */
 
 function Ship({ position, speed = 1 }) {
   const ship = useRef();
@@ -388,7 +368,7 @@ function Ship({ position, speed = 1 }) {
     <group ref={ship} position={position}>
 
       <mesh rotation={[0, 0, -Math.PI / 2]}>
-        <coneGeometry args={[0.14, 0.55, 6]} />
+        <coneGeometry args={[0.14, 0.55, 8]} />
 
         <meshStandardMaterial
           color="#a8bad6"
@@ -413,7 +393,9 @@ function Ship({ position, speed = 1 }) {
   );
 }
 
-/* MAIN SCENE */
+/* =================================
+   MAIN SPACE SCENE
+================================= */
 
 function Scene() {
   return (
@@ -461,7 +443,7 @@ function Scene() {
         speed={0.4}
       />
 
-      {/* NEBULA PARTICLES */}
+      {/* SPACE PARTICLES */}
 
       <Sparkles
         count={140}
@@ -469,7 +451,6 @@ function Scene() {
         size={2}
         speed={0.25}
         color="#3d9dff"
-        opacity={0.7}
       />
 
       <Sparkles
@@ -528,7 +509,7 @@ function Scene() {
         size={0.7}
       />
 
-      {/* SPACE SHIPS */}
+      {/* SHIPS */}
 
       <Ship
         position={[3.1, 2.1, -1]}
@@ -546,7 +527,9 @@ function Scene() {
   );
 }
 
-/* CANVAS */
+/* =================================
+   CANVAS
+================================= */
 
 export default function SpaceScene() {
   return (
