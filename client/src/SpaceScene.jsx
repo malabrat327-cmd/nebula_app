@@ -1,12 +1,20 @@
 import { useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useLoader } from "@react-three/fiber";
 import { Stars } from "@react-three/drei";
 import * as THREE from "three";
 
-// ПЛАНЕТА
+// ПЛАНЕТА МАРС
 function Planet() {
   const planet = useRef();
   const atmosphere = useRef();
+
+  const marsTexture = useLoader(
+    THREE.TextureLoader,
+    `${import.meta.env.BASE_URL}textures/mars.jpg`
+  );
+
+  marsTexture.colorSpace = THREE.SRGBColorSpace;
+  marsTexture.anisotropy = 4;
 
   useFrame((state, delta) => {
     if (planet.current) {
@@ -20,18 +28,26 @@ function Planet() {
 
   return (
     <group>
-      <mesh ref={planet} position={[0, -0.1, 0]}>
-        <sphereGeometry args={[1.65, 48, 48]} />
+      <mesh
+        ref={planet}
+        position={[0, -0.1, 0]}
+      >
+        <sphereGeometry args={[1.65, 64, 64]} />
+
         <meshStandardMaterial
-          color="#a94727"
-          roughness={1}
+          map={marsTexture}
+          roughness={0.96}
           metalness={0}
         />
       </mesh>
 
       {/* АТМОСФЕРА */}
-      <mesh ref={atmosphere} scale={1.07}>
+      <mesh
+        ref={atmosphere}
+        scale={1.07}
+      >
         <sphereGeometry args={[1.65, 32, 32]} />
+
         <meshBasicMaterial
           color="#ff713c"
           transparent
@@ -71,9 +87,8 @@ function Crystal({ position, color, scale = 1 }) {
       scale={scale}
     >
       <octahedronGeometry args={[0.25, 0]} />
-      <meshBasicMaterial
-        color={color}
-      />
+
+      <meshBasicMaterial color={color} />
     </mesh>
   );
 }
@@ -101,6 +116,7 @@ function Drone({ position, speed = 1 }) {
     <group ref={drone} position={position}>
       <mesh>
         <boxGeometry args={[0.3, 0.15, 0.25]} />
+
         <meshStandardMaterial
           color="#879fca"
           metalness={0.7}
@@ -142,9 +158,9 @@ function SpaceStation() {
       ref={station}
       position={[2.7, 1.2, -0.8]}
     >
-      {/* Центральный модуль */}
       <mesh>
         <cylinderGeometry args={[0.3, 0.3, 0.4, 8]} />
+
         <meshStandardMaterial
           color="#7189ae"
           metalness={0.7}
@@ -152,13 +168,11 @@ function SpaceStation() {
         />
       </mesh>
 
-      {/* Энергетическое кольцо */}
       <mesh rotation={[0, 0, Math.PI / 2]}>
         <torusGeometry args={[0.55, 0.035, 6, 32]} />
         <meshBasicMaterial color="#20cfff" />
       </mesh>
 
-      {/* Солнечные панели */}
       <mesh position={[0.65, 0, 0]}>
         <boxGeometry args={[0.65, 0.045, 0.25]} />
         <meshStandardMaterial color="#304b78" />
@@ -186,7 +200,6 @@ function Scene() {
         args={["#030817", 9, 20]}
       />
 
-      {/* ОСВЕЩЕНИЕ */}
       <ambientLight intensity={0.65} />
 
       <directionalLight
@@ -195,7 +208,6 @@ function Scene() {
         color="#a5caff"
       />
 
-      {/* ЗВЁЗДЫ */}
       <Stars
         radius={60}
         depth={30}
@@ -206,10 +218,8 @@ function Scene() {
         speed={0.15}
       />
 
-      {/* ПЛАНЕТА */}
       <Planet />
 
-      {/* КРИСТАЛЛЫ */}
       <Crystal
         position={[-2.2, 0.3, 0.5]}
         color="#00eaff"
@@ -228,7 +238,6 @@ function Scene() {
         scale={0.7}
       />
 
-      {/* ДРОНЫ */}
       <Drone
         position={[2.5, 0.8, 1]}
         speed={0.8}
@@ -239,7 +248,6 @@ function Scene() {
         speed={0.6}
       />
 
-      {/* СТАНЦИЯ */}
       <SpaceStation />
     </>
   );
