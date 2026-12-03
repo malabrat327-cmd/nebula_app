@@ -6,11 +6,10 @@ import {
   Float,
   Environment
 } from "@react-three/drei";
-
 import * as THREE from "three";
 
 /* =================================
-   REALISTIC MARS PLANET
+   REALISTIC MARS
 ================================= */
 
 function Planet() {
@@ -50,7 +49,9 @@ function Planet() {
 
         <meshStandardMaterial
           map={marsTexture}
-          roughness={0.95}
+          bumpMap={marsTexture}
+          bumpScale={0.055}
+          roughness={0.96}
           metalness={0}
         />
       </mesh>
@@ -223,10 +224,14 @@ function Station() {
 }
 
 /* =================================
-   MINING DRONES
+   MINING DRONE
 ================================= */
 
-function Drone({ position, speed = 1, color = "#22dfff" }) {
+function Drone({
+  position,
+  speed = 1,
+  color = "#22dfff"
+}) {
   const drone = useRef();
 
   useFrame((state) => {
@@ -287,10 +292,14 @@ function Drone({ position, speed = 1, color = "#22dfff" }) {
 }
 
 /* =================================
-   ENERGY CRYSTALS
+   ENERGY CRYSTAL
 ================================= */
 
-function Crystal({ position, color, size = 1 }) {
+function Crystal({
+  position,
+  color,
+  size = 1
+}) {
   const crystal = useRef();
 
   useFrame((state) => {
@@ -344,7 +353,7 @@ function Crystal({ position, color, size = 1 }) {
 }
 
 /* =================================
-   SPACE SHIPS
+   SPACE SHIP
 ================================= */
 
 function Ship({ position, speed = 1 }) {
@@ -394,7 +403,7 @@ function Ship({ position, speed = 1 }) {
 }
 
 /* =================================
-   MAIN SPACE SCENE
+   MAIN SCENE
 ================================= */
 
 function Scene() {
@@ -540,15 +549,12 @@ export default function SpaceScene() {
           position: [0, 0.35, 8.2],
           fov: 43
         }}
-
         dpr={[1, 1.5]}
-
         gl={{
           antialias: true,
           alpha: false,
           powerPreference: "high-performance"
         }}
-
       >
 
         <Scene />
